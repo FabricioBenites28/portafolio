@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>Nossos momentos · Galeria para ela</title>
+  <meta name="description" content="Galeria pessoal de fotos: ela e os momentos que guardo de nós.">
+  <meta name="theme-color" content="#f7f2ea">
+
+  <!-- PWA / iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nossos momentos">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="icono.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Tipografía -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+  <link href="estilos.css" rel="stylesheet">
+</head>
+<body>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="hero">
+    <nav class="nav">
+      <a href="#inicio" class="brand"><span class="brand-dot"></span>Nossos momentos</a>
+    </nav>
+
+    <div class="hero-inner" id="inicio">
+      <p class="hero-kicker reveal">Pra minha maluca</p>
+      <h1 class="hero-title reveal">Nossa história,<br>foto a <em>foto</em>.</h1>
+      <a href="#galeria" class="btn reveal">Explorar galeria
+        <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="hero-scroll" aria-hidden="true"><span></span><span></span><span></span></div>
+  </header>
+
+  <main>
+    <section id="galeria" class="galeria">
+      <div class="section-head reveal">
+        <p class="section-kicker">Coleção</p>
+        <h2>Galeria</h2>
+      </div>
+
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section id="acerca" class="acerca">
+      <div class="acerca-imagen reveal">
+        <img src="i4.jpeg" alt="Ela" loading="lazy">
+      </div>
+      <div class="acerca-texto reveal">
+        <p class="section-kicker">Nossa história</p>
+        <h2>Você e eu,<br>em <em>pequenos instantes</em>.</h2>
+        <p>Estas não são fotos qualquer: são lembranças com o seu nome. A luz dos seus olhos, as tardes compartilhadas e cada gesto seu que não quero esquecer.</p>
+        <p>Esta galeria foi feita para você, porque com você até o comum vira meu momento favorito.</p>
+        <p class="firma">— Apaixonado, <em>sempre</em></p>
+        <ul class="stats">
+          <li><strong>5</strong><span>fotos</span></li>
+          <li><strong>1</strong><span>amor</span></li>
+          <li><strong>∞</strong><span>momentos</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="contacto" class="contacto">
+      <p class="section-kicker reveal">Para te arrancar um sorriso</p>
+      <h2 class="reveal">Você sempre será<br>minha <em>melhor foto</em>.</h2>
+      <a href="mailto:hola@tucorreo.com" class="btn reveal">hola@tucorreo.com</a>
+      <div class="social reveal">
+        <a href="#" aria-label="Instagram">Instagram</a>
+        <a href="#" aria-label="WhatsApp">WhatsApp</a>
+        <a href="#" aria-label="Nossas fotos">Nossas fotos</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="anio"></span> Nossos momentos · Feito com carinho.</p>
+  </footer>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <button class="lightbox-close" aria-label="Cerrar" title="Cerrar"><span class="close-label">Cerrar</span><span class="close-x">&#215;</span></button>
+    <button class="lightbox-prev" aria-label="Anterior">&#8249;</button>
+    <figure class="lightbox-content">
+      <div class="tarjeta" id="tarjeta">
+        <div class="cara frente">
+          <img id="lightbox-img" src="" alt="">
+          <span class="girar-hint" id="girar-hint">&#10022; toque na foto</span>
+          <figcaption id="lightbox-caption"></figcaption>
+        </div>
+        <div class="cara reverso">
+          <p class="reverso-texto" id="lightbox-mensaje"></p>
+        </div>
+      </div>
+    </figure>
+    <button class="lightbox-next" aria-label="Siguiente">&#8250;</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
