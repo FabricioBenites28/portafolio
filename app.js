@@ -21,7 +21,7 @@ const FOTOS = [
   { src: "i16.jpeg", caption: "Minha heroína", mensagem: "Obrigado por sempre me ajudar quando preciso, fico feliz por ter você como companheira de vida." },
   { src: "i17.jpeg", caption: "Você e eu somos um caso sério", mensagem: "Nosso primeira história, fiquei feliz que todo mundo tenha ficado sabendo o quanto eu te amo." },
   { src: "i18.jpeg", caption: "Bonitinha", mensagem: "Sempre que te vejo, fico com vontade de te abraçar e te beijar muito." },
-  { src: "i19.jpeg", caption: "Dorminhoca v1", mensagem: "Você dorme, dorme e dorme, como a Bela Adormecida." },
+  { src: "i19.jpeg", caption: "Dorminhoca v2", mensagem: "Você dorme, dorme e dorme, como a Bela Adormecida." },
   { src: "i20.jpeg", caption: "A melhor foto da minha vida", mensagem: "Sempre que vejo essa foto, me sinto tão amado e querido, nunca imaginei que pudesse te trazer tanta felicidade, e tenha certeza de que você me traz a mesma felicidade, minha maluca." },
   { src: "i21.jpeg", caption: "As gatas", mensagem: "Fico feliz em ver como você é com sua irmã, vocês são muito legais (uma mais do que a outra)." },
   { src: "i22.jpeg", caption: "Natal v1", mensagem: "Obrigado por me fazer parte da sua família. Te amo muito Laura Becker" },
