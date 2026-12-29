@@ -1,192 +1,230 @@
 "use strict";
 
-/* ============================================================
-   Dados da galeria — troque as URLs pelas suas fotos
-   e o "mensagem" pela nota que você quer mostrar ao virar a foto
-   ============================================================ */
+/* Para agregar fotos, añade una línea aquí (y en sw.js).
+   Cada 4 fotos se crea una página nueva automáticamente. */
 const FOTOS = [
-  { src: "i3.jpeg", caption: "A primeira vez", mensagem: "Nunca vou esquecer a primeira vez que fui a sua república, lembro que estava nervoso porque tudo era novo para mim, sem imaginar que aquelas pessoas se tornariam tão importantes." },
+  { src: "i3.jpeg", caption: "A primeira vez", mensagem: "Nunca vou esquecer a primeira vez que fui à sua república, lembro que estava nervoso porque tudo era novo para mim, sem imaginar que aquelas pessoas se tornariam tão importantes." },
   { src: "i1.jpeg", caption: "Casa dos Contos", mensagem: "Naquele dia, me senti tão bem, mas ainda não sabia o que você significaria para mim." },
   { src: "i2.jpeg", caption: "Maluca Sushi", mensagem: "A pessoa que amo e a comida que adoro, foi o melhor." },
-  { src: "i4.jpeg", caption: "Minha maluca", mensagem: "Desde aquele dia, só quero te amar cada vez mais, ate que você me permita, perdi o medo ao ver a pessoa tão linda que tenho a sorte de ter ao meu lado." },
-  { src: "i5.jpeg", caption: "O melhor sexo da minha vida", mensagem: "Não tenho nada a dizer, só pedir que isso se repita, junto com o momento em que ficamos juntos durmindo." },
+  { src: "i4.jpeg", caption: "Minha maluca", mensagem: "Desde aquele dia, só quero te amar cada vez mais, até que você me permita, perdi o medo ao ver a pessoa tão linda que tenho a sorte de ter ao meu lado." },
+  { src: "i5.jpeg", caption: "O melhor sexo da minha vida", mensagem: "Não tenho nada a dizer, só pedir que isso se repita, junto com o momento em que ficamos juntos dormindo." },
+  { src: "i6.jpeg", caption: "Título 6", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i7.jpeg", caption: "Título 7", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i8.jpeg", caption: "Título 8", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i9.jpeg", caption: "Título 9", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i10.jpeg", caption: "Título 10", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i11.jpeg", caption: "Título 11", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i12.jpeg", caption: "Título 12", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i13.jpeg", caption: "Título 13", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i14.jpeg", caption: "Título 14", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i15.jpeg", caption: "Título 15", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i16.jpeg", caption: "Título 16", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i17.jpeg", caption: "Título 17", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i18.jpeg", caption: "Título 18", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i19.jpeg", caption: "Título 19", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i20.jpeg", caption: "Título 20", mensagem: "Escreva sua mensagem aqui." },
+  { src: "i21.jpeg", caption: "Título 21", mensagem: "Escreva sua mensagem aqui." },
+  /* Videos */
+  { video: "v1.mp4", caption: "Nosso vídeo 1", mensagem: "Escreva sua mensagem aqui." },
+  { video: "v2.mp4", caption: "Nosso vídeo 2", mensagem: "Escreva sua mensagem aqui." },
 ];
 
-/* ============================ Galería: revelar al pulsar "Explorar galería" ============================ */
-const galeria = document.getElementById("galeria");
-const botonGaleria = document.querySelector('a[href="#galeria"]');
-if (botonGaleria) {
-  botonGaleria.addEventListener("click", (e) => {
-    e.preventDefault();
-    galeria.classList.add("abierta");
-    galeria.scrollIntoView({ behavior: "smooth" });
-  });
+const POR_PAGINA = 4;
+const libro = document.getElementById("libro");
+const anterior = document.getElementById("anterior");
+const proxima = document.getElementById("proxima");
+const contador = document.getElementById("contador");
+const visor = document.getElementById("visor");
+const tarjeta = document.getElementById("tarjeta");
+const visorVideo = document.getElementById("visor-video");
+
+/* ================= Construir el libro ================= */
+function crear(tag, clase, texto) {
+  const el = document.createElement(tag);
+  if (clase) el.className = clase;
+  if (texto) el.textContent = texto;
+  return el;
 }
 
-/* ============================ Galería ============================ */
-const grid = document.getElementById("grid");
-const lightbox = document.getElementById("lightbox");
+function crearPortada() {
+  const portada = crear("button", "lado portada");
+  const banderas = crear("img", "banderas");
+  banderas.src = "banderas.png";
+  banderas.alt = "Bandeiras do Brasil e do Peru";
+  banderas.draggable = false;
+  portada.append(crear("h1", "", "Nossa História"), banderas, crear("p", "", "toque para abrir"));
+  portada.addEventListener("click", () => irA(1));
+  return portada;
+}
 
-function construirGrid() {
-  grid.innerHTML = "";
+function crearPagina(fotos) {
+  const pagina = crear("div", "pagina");
 
-  FOTOS.forEach((foto, i) => {
-    const figura = document.createElement("figure");
-    figura.className = "item entra";
-    figura.dataset.indice = i;
+  fotos.forEach((foto) => {
+    const boton = crear("button", "polaroid");
+    let miniatura;
+    if (foto.video) {
+      /* El primer cuadro del video sirve de miniatura */
+      miniatura = crear("div", "miniatura");
+      const previa = crear("video");
+      previa.src = foto.video + "#t=0.1";
+      previa.preload = "metadata";
+      previa.muted = true;
+      previa.playsInline = true;
+      miniatura.append(previa, crear("b", "play", "▶"));
+    } else {
+      miniatura = crear("img");
+      miniatura.src = foto.src;
+      miniatura.alt = foto.caption;
+      miniatura.draggable = false;
+    }
+    boton.append(miniatura, crear("span", "", foto.caption));
+    boton.addEventListener("click", () => abrirFoto(foto));
+    pagina.appendChild(boton);
+  });
 
-    const img = document.createElement("img");
+  for (let i = fotos.length; i < POR_PAGINA; i++) {
+    const hueco = crear("div", "polaroid");
+    hueco.append(crear("div", "vacio", "♡"), crear("span", "", "em breve…"));
+    pagina.appendChild(hueco);
+  }
+  return pagina;
+}
+
+/* Pantalla ancha: libro abierto con dos páginas. Celular: una página. */
+const ancha = window.matchMedia("(min-width: 960px)");
+let hojas = [];
+let actual = 0;
+
+function crearLado(contenido, atras) {
+  if (contenido && contenido.classList.contains("portada")) return contenido;
+  const lado = crear("div", atras ? "lado atras" : "lado");
+  if (contenido) lado.appendChild(contenido);
+  return lado;
+}
+
+function construirLibro() {
+  const contenidos = [crearPortada()];
+  for (let i = 0; i < FOTOS.length; i += POR_PAGINA) {
+    contenidos.push(crearPagina(FOTOS.slice(i, i + POR_PAGINA)));
+  }
+  const porHoja = ancha.matches ? 2 : 1;
+  if (contenidos.length % porHoja === 0) contenidos.push(crear("div", "final", "Continua…"));
+
+  libro.replaceChildren();
+  hojas = [];
+  for (let i = 0; i < contenidos.length; i += porHoja) {
+    const hoja = crear("div", "hoja");
+    hoja.append(
+      crearLado(contenidos[i], false),
+      crearLado(porHoja === 2 ? contenidos[i + 1] : null, true)
+    );
+    libro.appendChild(hoja);
+    hojas.push(hoja);
+  }
+}
+
+/* ================= Pasar páginas ================= */
+function irA(n) {
+  actual = Math.max(0, Math.min(n, hojas.length - 1));
+  hojas.forEach((hoja, i) => {
+    const pasada = i < actual;
+    hoja.classList.toggle("pasada", pasada);
+    hoja.style.zIndex = pasada ? i : hojas.length * 2 - i;
+    /* Solo se pueden tocar las páginas que están a la vista */
+    const [frente, dorso] = hoja.children;
+    frente.inert = i !== actual;
+    dorso.inert = i !== actual - 1;
+  });
+  libro.classList.toggle("abierto", actual > 0);
+  anterior.disabled = actual === 0;
+  proxima.disabled = actual === hojas.length - 1;
+  contador.textContent = actual === 0 ? "Capa" : `${actual} de ${hojas.length - 1}`;
+}
+
+/* Si cambia el tamaño de la pantalla, se arma de nuevo */
+ancha.addEventListener("change", () => {
+  construirLibro();
+  irA(0);
+});
+
+anterior.addEventListener("click", () => irA(actual - 1));
+proxima.addEventListener("click", () => irA(actual + 1));
+
+/* Deslizar con el dedo */
+let inicioX = null;
+let deslizo = false;
+libro.addEventListener("pointerdown", (e) => { inicioX = e.clientX; deslizo = false; });
+libro.addEventListener("pointerup", (e) => {
+  if (inicioX === null) return;
+  const dx = e.clientX - inicioX;
+  inicioX = null;
+  if (Math.abs(dx) < 45) return;
+  deslizo = true;
+  irA(actual + (dx < 0 ? 1 : -1));
+});
+libro.addEventListener("pointercancel", () => { inicioX = null; });
+libro.addEventListener("click", (e) => {
+  if (deslizo) { e.stopPropagation(); deslizo = false; }
+}, true);
+
+/* ================= Foto ampliada ================= */
+function abrirFoto(foto) {
+  const img = document.getElementById("visor-img");
+  img.hidden = Boolean(foto.video);
+  visorVideo.hidden = !foto.video;
+  if (foto.video) {
+    img.removeAttribute("src");
+    visorVideo.src = foto.video;
+    visorVideo.play().catch(() => {}); /* si el navegador lo bloquea, queda el botón de play */
+  } else {
     img.src = foto.src;
     img.alt = foto.caption;
-    img.loading = "lazy";
-    img.draggable = false;
-
-    const cap = document.createElement("figcaption");
-    cap.textContent = foto.caption;
-
-    figura.append(img, cap);
-    figura.addEventListener("click", () => abrirLightbox(i));
-    grid.appendChild(figura);
-  });
+  }
+  document.getElementById("visor-titulo").textContent = foto.caption;
+  document.getElementById("visor-mensaje").textContent = foto.mensagem;
+  tarjeta.classList.remove("virada");
+  visor.hidden = false;
 }
 
-/* ============================ Lightbox ============================ */
-const lightboxImg = document.getElementById("lightbox-img");
-const lightboxCap = document.getElementById("lightbox-caption");
-const lightboxMensaje = document.getElementById("lightbox-mensaje");
-const tarjeta = document.getElementById("tarjeta");
-const girarHint = document.getElementById("girar-hint");
-let indice = 0;
-
-function abrirLightbox(i) {
-  indice = i;
-  volverAtras();
-  actualizarLightbox();
-  lightbox.classList.add("abierto");
-  lightbox.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
+function detenerVideo() {
+  visorVideo.pause();
+  visorVideo.removeAttribute("src");
+  visorVideo.load();
 }
 
-function cerrarLightbox() {
-  lightbox.classList.remove("abierto");
-  lightbox.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
+function cerrarFoto() {
+  detenerVideo();
+  visor.hidden = true;
 }
 
-function actualizarLightbox() {
-  const foto = FOTOS[indice];
-  lightboxImg.src = foto.src;
-  lightboxImg.alt = foto.caption;
-  lightboxCap.textContent = foto.caption;
-  lightboxMensaje.textContent = foto.mensagem;
-}
+/* Tocar los controles del video no voltea la tarjeta */
+visorVideo.addEventListener("click", (e) => e.stopPropagation());
 
-function volverAtras() {
-  tarjeta.classList.remove("dado-vuelta");
-  girarHint.hidden = false;
-}
-
-function girarTarjeta() {
-  tarjeta.classList.toggle("dado-vuelta");
-  girarHint.hidden = true;
-}
-
-function navegar(dir) {
-  const siguiente = (indice + dir + FOTOS.length) % FOTOS.length;
-  abrirLightbox(siguiente);
-}
-
-tarjeta.addEventListener("click", girarTarjeta);
-
-document.querySelector(".lightbox-close").addEventListener("click", cerrarLightbox);
-document.querySelector(".lightbox-prev").addEventListener("click", () => navegar(-1));
-document.querySelector(".lightbox-next").addEventListener("click", () => navegar(1));
-
-lightbox.addEventListener("click", (e) => {
-  if (e.target === lightbox) cerrarLightbox();
+tarjeta.addEventListener("click", () => {
+  if (tarjeta.classList.toggle("virada")) visorVideo.pause();
 });
+document.getElementById("fechar").addEventListener("click", cerrarFoto);
+visor.addEventListener("click", (e) => { if (e.target === visor) cerrarFoto(); });
 
 document.addEventListener("keydown", (e) => {
-  if (!lightbox.classList.contains("abierto")) return;
-  if (e.key === "Escape") cerrarLightbox();
-  if (e.key === "ArrowLeft") navegar(-1);
-  if (e.key === "ArrowRight") navegar(1);
-});
-
-/* ============================ Scroll: sombra del nav + reveals ============================ */
-const nav = document.querySelector(".nav");
-const revelables = document.querySelectorAll(".reveal");
-const observador = new IntersectionObserver(
-  (entradas) =>
-    entradas.forEach((e) => {
-      if (e.isIntersecting) {
-        e.target.classList.add("visible");
-        observador.unobserve(e.target);
-      }
-    }),
-  { threshold: 0.15 }
-);
-revelables.forEach((el) => observador.observe(el));
-
-function onScroll() {
-  nav.classList.toggle("compact", window.scrollY > 24);
-}
-window.addEventListener("scroll", onScroll, { passive: true });
-onScroll();
-
-/* ============================ PWA: instalación ============================ */
-let promptInstalacion = null;
-let aperturaId = "instalar";
-
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  promptInstalacion = e;
-  if (!localStorage.getItem("instalar-visto")) {
-    const boton = document.createElement("button");
-    boton.className = "instalar";
-    boton.id = aperturaId;
-    boton.textContent = "⬇  Instalar o app";
-
-    boton.addEventListener("click", async () => {
-      promptInstalacion.prompt();
-      await promptInstalacion.userChoice;
-      promptInstalacion = null;
-      boton.remove();
-    });
-    document.body.appendChild(boton);
-    requestAnimationFrame(() => boton.classList.add("mostrar"));
-    setTimeout(() => boton.classList.remove("mostrar"), 6000);
-    localStorage.setItem("instalar-visto", "1");
+  if (!visor.hidden) {
+    if (e.key === "Escape") cerrarFoto();
+    return;
   }
+  if (e.key === "ArrowRight") irA(actual + 1);
+  if (e.key === "ArrowLeft") irA(actual - 1);
 });
 
-window.addEventListener("appinstalled", () => {
-  document.getElementById(aperturaId)?.remove();
-});
-
-/* iOS: mostrar botão "Adicionar à tela de início" */
-const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
-const enSafari = navigator.standalone === true;
-if (esIos && !enSafari && !sessionStorage.getItem("ios-aviso")) {
-  const aviso = document.createElement("button");
-  aviso.className = "instalar";
-  aviso.id = aperturaId;
-  aviso.textContent = "⬇  Adicionar à tela de início: Compartilhar → “Adicionar à tela de início”";
-  aviso.addEventListener("click", () => aviso.remove());
-  document.body.appendChild(aviso);
-  requestAnimationFrame(() => aviso.classList.add("mostrar"));
-  setTimeout(() => { aviso.classList.remove("mostrar"); sessionStorage.setItem("ios-aviso", "1"); }, 8000);
-}
-
-/* ============================ Pie de página ============================ */
-document.getElementById("anio").textContent = new Date().getFullYear();
-
-/* ============================ Service Worker ============================ */
+/* ================= Service Worker ================= */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
 
-/* ============================ Inicio ============================ */
-construirGrid();
+construirLibro();
+irA(0);
+
+/* Prepara las imágenes antes de abrir el libro, para que el primer giro no se trabe */
+Array.from(libro.querySelectorAll("img")).slice(0, 10).forEach((img) => img.decode().catch(() => {}));
