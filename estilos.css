@@ -190,11 +190,16 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .tarjeta.virada .frente { pointer-events: none; }
 
 /* Triángulo de video dibujado con CSS (sin emoji) */
-.play { font-size: 0; padding-left: 0; }
+.play { display: block; font-size: 0; padding: 0; }
 .play::before {
   content: "";
-  margin-left: 4px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
   border-style: solid;
   border-width: 9px 0 9px 15px;
   border-color: transparent transparent transparent #fff;
+  transform: translate(-33%, -50%);
 }
