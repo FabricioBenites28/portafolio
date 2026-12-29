@@ -1,7 +1,9 @@
 "use strict";
 
-const VERSION = "nossa-historia-v6";
-const ARCHIVOS = ["./", "./index.html", "./estilos.css", "./app.js", "./banderas.png", "./manifest.webmanifest", "./icono.png", "./icono-512.png", "./apple-touch-icon.png", ...Array.from({ length: 21 }, (_, i) => `./i${i + 1}.jpeg`)];
+const VERSION = "nossa-historia-v7";
+
+/* Solo lo básico: las fotos se guardan solas al verlas, así no hay que contarlas */
+const ARCHIVOS = ["./", "./index.html", "./estilos.css", "./app.js", "./banderas.png", "./manifest.webmanifest", "./icono.png", "./icono-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
@@ -15,14 +17,15 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-/* Primero la red; si no hay conexión, la copia guardada */
+/* Primero la red (preguntando si hay versión nueva); sin conexión, la copia guardada */
 self.addEventListener("fetch", (e) => {
   const { request } = e;
-  if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return;
-  if (/\.(mp4|webm)$/i.test(new URL(request.url).pathname)) return; /* los videos no se guardan */
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== location.origin) return;
+  if (/\.(mp4|webm)$/i.test(url.pathname)) return; /* los videos no se guardan */
 
   e.respondWith(
-    fetch(request)
+    fetch(request, { cache: "no-cache" })
       .then((resp) => {
         if (resp.ok) {
           const copia = resp.clone();
